@@ -1,0 +1,30 @@
+{
+  "name": "gestionstage-backend",
+  "version": "1.0.0",
+  "description": "Express + MySQL backend for GestionStage",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "dev:all": "concurrently -k -n BACK,FRONT -c green,cyan \"npm run dev\" \"npm --prefix ../GestionStage run start\""
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.1.0",
+    "mysql2": "^3.11.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "nodemon": "^3.1.0"
+  }
+}

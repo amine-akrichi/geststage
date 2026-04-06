@@ -1,0 +1,91 @@
+CREATE TABLE IF NOT EXISTS users (
+  id CHAR(36) PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nom VARCHAR(100) NOT NULL,
+  prenom VARCHAR(100) NOT NULL,
+  role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id CHAR(36) PRIMARY KEY,
+  user_id CHAR(36) NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  revoked_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_refresh_user_id (user_id),
+  INDEX idx_refresh_token_hash (token_hash)
+);
+
+CREATE TABLE IF NOT EXISTS companies (
+  id CHAR(36) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  sector VARCHAR(255) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  supervisor VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS students (
+  id CHAR(36) PRIMARY KEY,
+  matricule VARCHAR(50) NOT NULL UNIQUE,
+  nom VARCHAR(100) NOT NULL,
+  prenom VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  telephone VARCHAR(50) NOT NULL,
+  niveau ENUM('Licence', 'Mastere') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id CHAR(36) PRIMARY KEY,
+  code VARCHAR(50) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  theme VARCHAR(255) NOT NULL,
+  duration_start DATE NOT NULL,
+  duration_end DATE NOT NULL,
+  supervisor_pro_name VARCHAR(255) NOT NULL,
+  supervisor_pro_phone VARCHAR(50) NOT NULL,
+  supervisor_pro_email VARCHAR(255) NOT NULL,
+  supervisor_acad_name VARCHAR(255) NOT NULL,
+  supervisor_acad_phone VARCHAR(50) NOT NULL,
+  supervisor_acad_email VARCHAR(255) NOT NULL,
+  supervisor_acad2_name VARCHAR(255) NOT NULL,
+  supervisor_acad2_phone VARCHAR(50) NOT NULL,
+  supervisor_acad2_email VARCHAR(255) NOT NULL,
+  student1_id CHAR(36) NOT NULL,
+  student2_id CHAR(36) NULL,
+  is_binome BOOLEAN NOT NULL DEFAULT false,
+  project_type ENUM('licence', 'mastere') NOT NULL,
+  company_id CHAR(36) NULL,
+  rapport_path VARCHAR(500) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (student1_id) REFERENCES students(id) ON DELETE RESTRICT,
+  FOREIGN KEY (student2_id) REFERENCES students(id) ON DELETE SET NULL,
+  FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS meetings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  student_id CHAR(36) NULL,
+  project_id CHAR(36) NULL,
+  date DATE NOT NULL,
+  time VARCHAR(20) NOT NULL,
+  location VARCHAR(255) NOT NULL,
+  status ENUM('Planifie', 'Confirme', 'Termine') NOT NULL DEFAULT 'Planifie',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE SET NULL,
+  FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL
+);
